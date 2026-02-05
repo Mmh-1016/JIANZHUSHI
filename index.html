@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>穿旗袍的建筑师 - 沉浸式游戏</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+    <style>
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1; 
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8; 
+        }
+        
+        .message-anim {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 模拟打字机效果的光标 */
+        .typing-cursor::after {
+            content: '|';
+            animation: blink 1s infinite;
+        }
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+        
+        /* 全屏淡入动画 */
+        .fade-in {
+            animation: fadeInOp 0.2s ease-out forwards;
+        }
+        @keyframes fadeInOp {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 h-screen overflow-hidden text-gray-800 font-sans">
+    <div id="root" class="h-full max-w-md mx-auto bg-white shadow-xl flex flex-col relative"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // =================================================================================
+        // ★★★ 封面设置区域 ★★★
+        const COVER_IMAGE = "https://i.ibb.co/TD29XPmW/image.jpg"; 
+        // =================================================================================
+
+        // --- 图标组件 (内嵌SVG) ---
+        const Send = ({ size = 20, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+        );
+        const ImageIcon = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+        );
+        const PlayCircle = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>
+        );
+        const HelpCircle = ({ size = 24, className = "", onClick }) => (
+            <svg onClick={onClick} xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        );
+        const MapPin = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+        );
+        const AlertCircle = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+        );
+        const Puzzle = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M19.439 15.424a1 1 0 0 0-1.026-1.037l-.025-.001a1 1 0 0 1-.989-.989l.001-.025a1 1 0 0 0-2.028-.216l-.001.026a3 3 0 0 0 3.013 3.012l.026.001a1 1 0 0 0 .216-2.029l-.026-.001a1 1 0 0 1-.989-.989l-.001-.026a1 1 0 0 0-1.037-1.026h-.227v-3.033h3.033c.361 0 .69.176.897.458a1 1 0 0 1 .129 1.238l-.013.024a1 1 0 0 0 1.764.992l.013-.024a3 3 0 0 0-.387-3.714l-.018-.016a1 1 0 0 0-1.294-.117l-.022.016a1 1 0 0 1-1.156.12l-.023-.013a1 1 0 0 0-.741-1.791h-3.033v-3.033c0-.361.176-.69.458-.897a1 1 0 0 1-1.238.129l-.024-.013a1 1 0 0 0-.992 1.764l.024.013a3 3 0 0 0 3.714-.387l.016-.018a1 1 0 0 0 .117-1.294l-.016-.022a1 1 0 0 1-.12-1.156l.013-.023a1 1 0 0 0 1.791-.741h3.033v3.033c0 .361-.176.69-.458.897a1 1 0 0 1-1.238.129l-.024-.013a1 1 0 0 0-.992 1.764l.024.013a3 3 0 0 0 3.714-.387l.016-.018a1 1 0 0 0 .117-1.294l-.016-.022a1 1 0 0 1-.12-1.156l.013-.023a1 1 0 0 0 1.791-.741h3.033z"></path></svg>
+        );
+        const XIcon = ({ size = 24, className = "" }) => (
+             <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        );
+        const ZoomIn = ({ size = 24, className = "" }) => (
+             <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+        );
+
+        // --- 游戏剧本数据 (完整版) ---
+        const SCRIPT_DATA = [
+            {
+                id: 1,
+                content: "入口请查收",
+                mediaType: "image",
+                mediaContent: "如何走到“民国馆-主入口”的导览图",
+                question: "回复【入口】",
+                acceptedAnswers: ["入口"],
+                nextLevelId: 2,
+                wrongHint: "请回复入口"
+            },
+            {
+                id: 2,
+                content: `幸会。\n感谢你将接下来的60分钟，交付给这段从未被提及的往事。\n如果你此刻已经站在“南京博物院-民国馆主入口”处，那么，踏进这扇灰砖拱门，故事就要正式开始了。\n1、 小说文本&道具\n2、 民国馆实景\n3、回复栏\n这三项，是本故事的三块拼图。只有充分调取每块拼图上的信息，才能钩沉出隐藏最深的感动，补全整个故事链。为此，你需要：\n·阅读故事文本，理解主线剧情；\n·用文本中给到的“【关键词】”来和本公众号对话，领取解谜任务，获得步行提示，从而解锁核心剧情；\n·解开谜题，把答案回复给公众号，如果答对了，看看它接下来会让你去哪里、做些什么；`,
+                mediaType: "image",
+                mediaContent: "开场白",
+                question: "现在，我们来操演一下吧，回复【见习】试试~",
+                acceptedAnswers: ["见习"],
+                nextLevelId: 3,
+                wrongHint: "不要太紧张，继续回复见习噢~"
+            },
+            {
+                id: 3,
+                content: "请阅读手册的楔子部分",
+                mediaType: "image",
+                mediaContent: "手册图",
+                question: "回复【已身入局】",
+                acceptedAnswers: ["已身入局"],
+                nextLevelId: 4,
+                wrongHint: "请回复 已身入局"
+            },
+            {
+                id: 4,
+                content: "欢迎来到1933年的故都。\n你将像一台“魂穿摄像机”一样，跟随金山雨的视线，回到故事的原点，亲历故事的全程。\n偶尔，老金或许需要你的帮助，切莫吝惜你的智慧。\n现在，请阅读故事的第一章节《嵌套的诗》，并步行到交通银行门口（1F）。",
+                mediaType: "image",
+                mediaContent: "步行到交通银行导览图",
+                question: "回复【妙极】",
+                acceptedAnswers: ["妙极"],
+                nextLevelId: 5,
+                wrongHint: "请回复 妙极"
+            },
+            {
+                id: 5,
+                content: "究竟是什么让老金惊呼“妙极”？\n答案就在林亦澜写的诗里，从道具袋里取出《都市生活》，找到上面刊载的新诗《红裙不见了》，这就是金山雨在轮船上读到的那首林亦澜的诗作。\n这诗的前四句，就在斯蒂庞克牌轿车后面的屏幕上滚动播放，可以填入杂志内，通读全诗，然后对照反面的《二晏词》，推断：林亦澜的新诗里藏了哪句古诗词？",
+                mediaType: "none",
+                mediaContent: "",
+                question: "A.天将离恨恼疏狂\nB.当年拚却醉颜红\nC.当时明月在，曾照彩云归。\n\n回复答案（一个大写英文字母）",
+                acceptedAnswers: ["B", "b"],
+                nextLevelId: 6,
+                wrongHint: "不太对。提示你一下，看看《鹧鸪天》的下半阙，那句表达“分开后思念重逢”的句子。"
+            },
+            {
+                id: 6,
+                content: "请阅读故事的第二章节同名之人。这作者名叫林亦澜。回国后，我在书局偶遇一本《晋北古迹图说》，作者竟也叫林亦澜！直觉告诉我，她们是同一个人。我想给她寄封信，但我只知道她在南京。我需要找到那家特定的邮局。",
+                mediaType: "none",
+                mediaContent: "",
+                question: "回复【写信】",
+                acceptedAnswers: ["写信"],
+                nextLevelId: 7,
+                wrongHint: "请回复 写信"
+            },
+            {
+                id: 7,
+                content: "老金挥毫立就写好了信，寄信时却发现，若要寄外埠且不知详细地址的，只有大邮局才能寄，在故都只有一处。\n老金犯了难，这邮局在什么位置呢？",
+                mediaType: "image",
+                mediaContent: "光华书局的导览图",
+                question: "别着急，这间邮局就在@图影1-1的画面里（《同名之人？》章节末的插图）。\n“光华书局（2F）”的墙上有一幅老照片合集，从中找出和@图影1-1相同的一张，照片的左上角标有此地地名，即邮局所在位置。\n如果找不到“光华书局”，可以看下路线图。\n\n回复答案（四个汉字）",
+                acceptedAnswers: ["下关码头"],
+                nextLevelId: 8,
+                wrongHint: "提示：照片的左上角标有此地地名"
+            },
+            {
+                id: 8,
+                content: "原来邮局在下关码头！老金想起自己第一次来故都，就是从那里下火车进城的。\n仿佛的确曾经路过了一个巨大的邮局，记得是一栋高大的西洋建筑，有一个半球形的尖顶。",
+                mediaType: "image",
+                mediaContent: "邮政局的导览图",
+                question: "听说这民国馆里也有间邮局，不妨去问问，他们想必知道。\n如果找不到“光华书局”，可以看下路线图。\n从光华书局下楼步行到邮政局，并回复【抵达】",
+                acceptedAnswers: ["抵达"],
+                nextLevelId: 9,
+                wrongHint: "请回复 抵达"
+            },
+            {
+                id: 9,
+                content: "终于找到了！原来，只有在下关大马路的“江苏邮务管理局”才能寄出给林亦澜的信。\n老金很开心，工工整整地写下了那处燕京的地址，正要寄出。",
+                mediaType: "none",
+                mediaContent: "",
+                question: "等等，你难道不好奇老金信里写了什么吗？\n怎么说呢……虽然窥探别人隐私不太好……但好像也的确……不太忍得住……\n那就趁现在，\n翻开故事的下一页，启封信件，拆开阅看吧。\n\n看完回复【已阅】。",
+                acceptedAnswers: ["已阅"],
+                nextLevelId: 10,
+                wrongHint: "请回复 已阅"
+            },
+            {
+                id: 10,
+                content: "既然已经明了了老金的心意，那这封信……不妨就由你帮老金寄出吧！我是说：\n“这间邮政局真的能寄信的，趁此机会，体验一回吧，年轻的朋友。”\n\n从道具袋里取出空白信封，邮票已经帮你贴好了，按照金山雨时代的书写格式填写信封，投递到邮政局门口的邮筒里，信就能顺利寄出哦~",
+                mediaType: "none",
+                mediaContent: "",
+                question: "TIPS:\n\n1、这不是主线任务，只是一次电子时代难得的纸墨体验，想寄则寄，不想寄可以直接回复【寄出】；\n2、空白信封里为你准备了空白信纸，可以随便写点啥，邮政局里有信封书写格式示例，学着写就行；\n3、可以寄给自己或小伙伴，填真实地址，不然收不到；\n\n信件顺利寄出后，回复【寄出】。",
+                acceptedAnswers: ["寄出"],
+                nextLevelId: 11,
+                wrongHint: "请回复 寄出"
+            },
+            {
+                id: 11,
+                content: "鸿雁已寄，静候佳音，此刻的心情，是不是有几分小期待？\n那年，老金的心情和你也是一样的。\n\n再在邮政局里等会儿吧，说不定回信一会儿就到了呢。有一张书桌可坐，就在那儿，开始读故事的第三章《缘悭一面》吧。",
+                mediaType: "none",
+                mediaContent: "",
+                question: "看完回复【已阅】。",
+                acceptedAnswers: ["已阅"],
+                nextLevelId: 12,
+                wrongHint: "请回复 已阅"
+            },
+            {
+                id: 12,
+                content: "回信到了。\n这信从时光中寄来，飘飘洒洒，终于回到故都，落在了你手头的道具袋里，找到那封收件人是“金山雨”的信，拆开它，读之。",
+                mediaType: "none",
+                mediaContent: "",
+                question: "老金向你请教——林亦澜在信中提到了哪个”洋务运动“的主张？\n回复答案（四个汉字）",
+                acceptedAnswers: ["中体西用"],
+                nextLevelId: 13,
+                wrongHint: "提示：四个字"
+            },
+            {
+                id: 13,
+                content: "回答正确！\n老金称赞你为近代史小懂王~\n小懂王可以继续阅读故事第三章《缘悭一面》的剩余部分了。\n如果你此刻已坐在三益旅社的大堂里，不妨先放空一会儿。且望向旅社的门口，还有1分37秒，林亦澜就要从那里走进来了。\n\n还有点时间，你可以开始读故事的第四章《一期一会》了。",
+                mediaType: "none",
+                mediaContent: "",
+                question: "回复【见面】",
+                acceptedAnswers: ["见面"],
+                nextLevelId: 14,
+                wrongHint: "请回复 见面"
+            },
+            {
+                id: 14,
+                content: "从走进三益旅社的那一刻直到现在，不知道你有就没有注意到，大堂里一直在循环播放着一首乐曲。\n这是这首曲子在这里循环播放的第九十二年——金山雨和林亦澜见面的那天，旅社大堂的唱片机里，放的就是这首曲。\n\n后来，老金年纪大了，许多事记不真切了。\n唯有这曲调，每次响起，他眼里都有光，只是终究记不起这曲子的名字。",
+                mediaType: "none",
+                mediaContent: "",
+                question: "或许你能帮他听声辨曲？\n下面三段音乐，有一段节选自这首曲子，找出那一段，也就知道了曲子的名字。\ntips：走到三益旅社内木楼梯旁的门前，听得最真切，歌曲循环播放，会有间隔，莫急，慢慢听，用心听。\n（给一张“木楼梯旁的门前”的示意图，在图上标注出位置）\n\n宫.《浦口码头的秋》+音频\n商.《大哉一诚天下动》+音频\n角.《B小调包豪斯变奏曲》+音频\n\n回复答案（一个汉字）",
+                acceptedAnswers: ["角"],
+                nextLevelId: 15,
+                wrongHint: "请仔细听一下，选择 宫、商、角 之一"
+            },
+            {
+                id: 15,
+                content: "回答正确！\n这首在老金脑海里盘桓了半辈子的曲目，名叫《B小调包豪斯变奏曲》，英文原名是《Bauhaus Partita In B Minor》。\n\n\n手册上，两个书名号里的空白，你现在可以填上了，记得看清中英文顺序哦！\n填完继续阅读第四章《一期一会》的剩余部分。",
+                mediaType: "none",
+                mediaContent: "",
+                question: "看完回复【已阅】。",
+                acceptedAnswers: ["已阅"],
+                nextLevelId: 16,
+                wrongHint: "请回复 已阅"
+            },
+            {
+                id: 16,
+                content: "多年以后，面对满街的灰布列宁装，金山雨仍会想起林亦澜转身走向月台的那个遥远的傍晚。\n所以，你是否有一点点好奇：那天的林亦澜，究竟是哪一身模样？",
+                mediaType: "image",
+                mediaContent: "旗袍",
+                question: "下面有4身旗袍，请你根据老金的描述，推测出那天林亦澜穿的是哪一身。\n\n沪.\n晋.\n秦.\n浙.\nTIPS：空想是猜不出来的，三益旅社出门右拐有一家旗袍店，去那里试试。\n走进旗袍店右手边第三个衣架上有线索。\n\n回复答案（一个汉字）",
+                acceptedAnswers: ["晋"],
+                nextLevelId: 17,
+                wrongHint: "如果实在找不到线索，可以看下林林亦澜四格漫画"
+            },
+            {
+                id: 17,
+                content: "“咳咳……咳咳……”\n你：所以老金，这位就是林亦澜姐姐/阿姨/奶奶/太奶奶/？\n老金：是。\n你：那日火车站一别，仿佛如昨？\n老金：仿佛如昨。\n你：接下来发生了什么？我不想再看文字了！\n老金：那你看吧。\n你：看什么？\n老金：你且回复【昨天】。\n\n（没一行字，按顺序，分别推送。）",
+                mediaType: "video",
+                mediaContent: "视频：林亦澜的回忆片段",
+                question: "回复【昨天】",
+                acceptedAnswers: ["昨天"],
+                nextLevelId: 18,
+                wrongHint: "请回复 昨天"
+            },
+            {
+                id: 18,
+                content: "你拍了拍老金，并对他说：“原来如此，仿佛如昨。”\n\n挥手自兹去，萧萧火车鸣。\n林亦澜走了，老金捧着建筑图纸看了一会儿，到底看不太懂，心下有些怅惘，呆呆地望着头顶的车票价目表，没有言语。",
+                mediaType: "none",
+                mediaContent: "",
+                question: "现在，你需要把老金从神游的状态拉回来，千万不能让他陷入“哲学家的沉思”里。\n\n既然他这么喜欢看价目表，那就快帮他算算林亦澜这一趟去苏州要花多少钱吧？\n\n回复答案（两个数字+一个小数点）\n\n\ntips：火车站在旗袍店的右前方，价目表就在火车站对面，抬头往上看。\n如果不清数林亦澜的出发站，可以到刚才的视频里去找答案哦~",
+                acceptedAnswers: ["1.4", "1.40"],
+                nextLevelId: 19,
+                wrongHint: "答案格式如 1.23"
+            },
+            {
+                id: 19,
+                content: "是了，这就是当年的车票价格，1.40元。\n站在月台前听一会儿汽笛吧，火车就要开了，带走了往事，也把我们的思绪带回了1984年的时空。\n\n\n翻开手册，继续阅读故事第六章《往事沉江》。",
+                mediaType: "none",
+                mediaContent: "",
+                question: "看完回复【终章】。",
+                acceptedAnswers: ["终章"],
+                nextLevelId: 20,
+                wrongHint: "请回复 终章"
+            },
+            {
+                id: 20,
+                content: "万幸，老金拍下了那份方案。\n可是，四十余年又四十余年过去了，后来，世人一睹这份方案的真容了吗？\n还有人提起林亦澜这个名字吗？\n他们知晓中国第一位女建筑师的故事了吗？\n\n如果给你一次机会，能让【林亦澜】的名字堂堂正正的同其余十三位建筑师一起，陈列于故都博物院的建筑师名单上，你愿意替她达成吗？",
+                mediaType: "image",
+                mediaContent: "路线图",
+                question: "如果给你一次机会，能让【林亦澜】的名字堂堂正正的同其余十三位建筑师一起，陈列于故都博物院的建筑师名单上，你愿意替她达成吗？\n\n请参照地图，步行到故都博物院建筑营造史展（2F），找到第2展厅，有一面墙上陈列着十三位建筑师的名片。\n如果找不到“故都博物院建筑营造史展”，可以回看下路线图。\n找到后回复【名片】",
+                acceptedAnswers: ["名片"],
+                nextLevelId: 21,
+                wrongHint: "如果找不到“故都博物院建筑营造史展”，可以回看下路线图。"
+            },
+            {
+                id: 21,
+                content: "看，那两排名片的右上角，还有一格，虚位以待。\n是的，就是留给林亦澜的。\n\n我们已经为林亦澜准备好了这张名片，只是还缺些内容，那就请你帮她补全，然后让名片归位吧！",
+                mediaType: "none",
+                mediaContent: "",
+                question: "· 从道具包里取出名片和笔\n· 名片上还缺少“姓名”“学校”两项内容，请用正楷手书（一共10个汉字）\n· 如果不记得林亦澜是哪所大学毕业的，可回复【老金的提示】获取线索",
+                acceptedAnswers: ["老金的提示"],
+                nextLevelId: 22,
+                wrongHint: "可回复【老金的提示】"
+            },
+            {
+                id: 22,
+                content: "老金：我记得林亦澜有两位大学同学，后来也在故都大学任教，一位是杨廷宝，一位是童雋。\n写完后，请将名片放回塑封袋内，从道具包中取出蓝丁胶，搓揉后释放粘性，把名片贴在空格内。\n然后拍一张十四张建筑师名片并列的照片，发送给本号。\n最后，回复答案，即名片上你补全的内容（10个汉字，不用加空格）\n\nSOS：拍完照记得取下名片和蓝丁胶带走，爱护博物馆环境！",
+                mediaType: "none",
+                mediaContent: "",
+                question: "回复答案",
+                acceptedAnswers: ["林亦澜宾夕法尼亚大学", "林亦澜 宾夕法尼亚大学"],
+                nextLevelId: 23,
+                wrongHint: "提示：林亦澜宾夕法尼亚大学"
+            },
+            {
+                id: 23,
+                content: "游戏·结束\n\n（完）",
+                mediaType: "image",
+                mediaContent: "林的一封信",
+                question: "点击下方按钮重新开始",
+                acceptedAnswers: ["restart"],
+                nextLevelId: 1,
+                wrongHint: ""
+            }
+        ];
+
+        // --- 智能排版组件 ---
+        const QuestionDisplay = ({ text }) => {
+            // 简单处理：分割 TIPS (支持中英文冒号，大小写)
+            const parts = text.split(/(?:tips|TIPS)[:：]/i);
+            const mainContent = parts[0];
+            const tipsContent = parts.length > 1 ? parts[1] : null;
+
+            // 渲染主体内容
+            const renderMain = (content) => {
+                return content.split('\n').map((line, idx) => {
+                    const trimmed = line.trim();
+                    if (!trimmed) return <br key={idx} />;
+                    
+                    // 1. 识别选项
+                    if (/^[A-Z\u4e00-\u9fa50-9][\.\、]/.test(trimmed)) {
+                         const dotIndex = trimmed.search(/[\.\、]/);
+                         const label = trimmed.substring(0, dotIndex + 1);
+                         const val = trimmed.substring(dotIndex + 1);
+                         return (
+                            <div key={idx} className="flex items-start my-2 bg-white/60 p-2 rounded-lg border border-indigo-50 shadow-sm">
+                                <span className="font-bold text-indigo-600 mr-2 bg-indigo-50 w-6 h-6 flex items-center justify-center rounded-full text-xs flex-shrink-0">{label.replace(/[\.\、]/, '')}</span>
+                                <span className="text-gray-700 pt-0.5">{val}</span>
+                            </div>
+                         );
+                    }
+                    
+                    // 2. 识别“回复”指令
+                    if (trimmed.includes('回复')) {
+                         return (
+                            <div key={idx} className="mt-3 mb-1 font-bold text-indigo-700 bg-indigo-50 px-3 py-2 rounded-lg inline-block border border-indigo-100 shadow-sm animate-pulse">
+                                {trimmed}
+                            </div>
+                         );
+                    }
+
+                    return <p key={idx} className="mb-1 leading-relaxed">{trimmed}</p>;
+                });
+            };
+
+            return (
+                <div className="text-sm">
+                    {renderMain(mainContent)}
+                    
+                    {tipsContent && (
+                        <div className="mt-3 bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-800 flex gap-2 items-start shadow-sm">
+                             <AlertCircle size={16} className="mt-0.5 flex-shrink-0 text-amber-600" />
+                             <div className="flex-1">
+                                <span className="font-bold block mb-1 text-amber-900">线索提示 (TIPS):</span>
+                                {tipsContent.split('\n').map((l, i) => l.trim() && <p key={i} className="mb-1 opacity-90">{l}</p>)}
+                             </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        // --- 全屏媒体查看器组件 ---
+        const FullscreenViewer = ({ media, onClose }) => {
+            if (!media) return null;
+
+            // 判断是否为真实图片链接 (简单判断 http 开头)
+            const isRealImage = media.content && media.content.startsWith('http');
+
+            return (
+                <div 
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-sm p-4 fade-in" 
+                    onClick={onClose}
+                >
+                    <button 
+                        className="absolute top-4 right-4 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 p-2 rounded-full transition-all z-50"
+                        onClick={onClose}
+                    >
+                        <XIcon size={24} />
+                    </button>
+                    
+                    <div 
+                        className="relative max-w-full max-h-full w-full h-full flex items-center justify-center overflow-hidden" 
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        {media.type === 'image' ? (
+                             isRealImage ? (
+                                <img 
+                                    src={media.content} 
+                                    alt="Full View" 
+                                    className="max-w-full max-h-full object-contain rounded-md shadow-2xl"
+                                />
+                             ) : (
+                                 <div className="flex flex-col items-center justify-center text-gray-500 animate-pulse">
+                                    <ImageIcon size={80} className="text-white/30 mb-6" />
+                                    <p className="text-white text-xl font-medium tracking-wide">{media.content}</p>
+                                    <p className="text-white/40 text-sm mt-3 border-t border-white/10 pt-2">（点击背景关闭预览）</p>
+                                 </div>
+                             )
+                        ) : (
+                            <div className="flex flex-col items-center justify-center text-gray-500">
+                                <PlayCircle size={80} className="text-white/30 mb-6" />
+                                <p className="text-white text-xl font-medium tracking-wide">{media.content}</p>
+                                <p className="text-white/40 text-sm mt-3 border-t border-white/10 pt-2">（此处为全屏视频示意）</p>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        // --- 组件：消息气泡 ---
+        const MessageBubble = ({ message, onMediaClick }) => {
+            const isUser = message.sender === 'user';
+            
+            // 判断是否为真实图片链接
+            const isRealImage = message.mediaContent && message.mediaContent.startsWith('http');
+            
+            return (
+                <div className={`flex w-full mb-6 message-anim ${isUser ? 'justify-end' : 'justify-start'}`}>
+                    {!isUser && (
+                        <div className="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center text-white mr-3 flex-shrink-0 shadow-md mt-1">
+                            <MapPin size={18} />
+                        </div>
+                    )}
+                    
+                    <div className={`max-w-[85%] rounded-2xl shadow-sm overflow-hidden ${
+                        isUser 
+                            ? 'bg-green-500 text-white rounded-br-none' 
+                            : 'bg-white text-gray-800 border border-gray-100 rounded-bl-none'
+                    }`}>
+                        <div className="px-5 py-4">
+                            {/* 文本内容 */}
+                            {message.text && (
+                                <div className="whitespace-pre-wrap leading-relaxed text-[15px]">
+                                    {message.text}
+                                </div>
+                            )}
+
+                            {/* 媒体内容展示 */}
+                            {message.mediaType && message.mediaType !== 'none' && (
+                                <div className="mt-4 mb-2">
+                                    <div 
+                                        className="bg-gray-100 rounded-xl overflow-hidden border border-gray-200 relative group cursor-pointer transition-all hover:shadow-md hover:border-indigo-300"
+                                        onClick={() => onMediaClick && onMediaClick({ type: message.mediaType, content: message.mediaContent })}
+                                    >
+                                        <div className="aspect-video bg-gray-200 flex flex-col items-center justify-center text-gray-400 relative">
+                                            {isRealImage && message.mediaType === 'image' ? (
+                                                <img 
+                                                    src={message.mediaContent} 
+                                                    alt="Media" 
+                                                    className="w-full h-full object-cover" 
+                                                />
+                                            ) : (
+                                                <React.Fragment>
+                                                    {message.mediaType === 'image' ? <ImageIcon size={40} /> : <PlayCircle size={40} />}
+                                                    <div className="absolute bottom-2 left-0 right-0 text-center px-4">
+                                                        <span className="text-xs bg-black/50 text-white px-2 py-1 rounded-full backdrop-blur-sm">
+                                                            {message.mediaContent || "媒体资源"}
+                                                        </span>
+                                                    </div>
+                                                </React.Fragment>
+                                            )}
+                                            
+                                            {/* 放大镜提示遮罩 */}
+                                            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all flex items-center justify-center opacity-0 group-hover:opacity-100">
+                                                <div className="bg-white/90 p-2 rounded-full shadow-lg transform scale-75 group-hover:scale-100 transition-transform">
+                                                    <ZoomIn size={20} className="text-gray-800" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* 问题/提示部分 */}
+                        {!isUser && message.question && (
+                            <div className="bg-slate-50 border-t border-gray-100 px-5 py-4">
+                                <div className="flex items-center gap-2 mb-3">
+                                    <Puzzle size={16} className="text-indigo-600" />
+                                    <span className="text-xs font-bold text-indigo-900 uppercase tracking-wider">当前任务</span>
+                                </div>
+                                <QuestionDisplay text={message.question} />
+                            </div>
+                        )}
+                        
+                        {/* 时间戳 */}
+                        <div className={`px-4 pb-2 text-[10px] text-right ${isUser ? 'text-green-100' : 'text-gray-400'}`}>
+                            {message.time}
+                        </div>
+                    </div>
+
+                    {isUser && (
+                        <div className="w-9 h-9 rounded-full bg-gray-200 flex items-center justify-center text-gray-500 ml-3 flex-shrink-0 mt-1">
+                            <span className="text-xs font-bold">我</span>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        // --- 主应用组件 ---
+        const App = () => {
+            const [currentLevelId, setCurrentLevelId] = useState(null); 
+            const [history, setHistory] = useState([]);
+            const [inputText, setInputText] = useState("");
+            const [isGameStarted, setIsGameStarted] = useState(false);
+            const [fullscreenMedia, setFullscreenMedia] = useState(null); // 全屏媒体状态
+            const messagesEndRef = useRef(null);
+
+            const scrollToBottom = () => {
+                if (messagesEndRef.current) {
+                    messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
+                }
+            };
+
+            useEffect(() => {
+                scrollToBottom();
+            }, [history]);
+
+            const addMessage = (text, sender, mediaType = 'none', mediaContent = '', question = '') => {
+                const now = new Date();
+                const timeString = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+                
+                setHistory(prev => [...prev, {
+                    id: Date.now(),
+                    text,
+                    sender,
+                    mediaType,
+                    mediaContent,
+                    question,
+                    time: timeString
+                }]);
+            };
+
+            const startGame = () => {
+                setIsGameStarted(true);
+                setCurrentLevelId(1);
+                const level1 = SCRIPT_DATA.find(l => l.id === 1);
+                if (level1) {
+                    setTimeout(() => {
+                        addMessage(level1.content, 'bot', level1.mediaType, level1.mediaContent, level1.question);
+                    }, 500);
+                }
+            };
+
+            const handleSend = () => {
+                if (!inputText.trim()) return;
+
+                const userText = inputText.trim();
+                addMessage(userText, 'user');
+                setInputText("");
+
+                setTimeout(() => {
+                    checkAnswer(userText);
+                }, 800);
+            };
+
+            const checkAnswer = (answer) => {
+                if (!currentLevelId) return;
+
+                const currentLevel = SCRIPT_DATA.find(l => l.id === currentLevelId);
+                if (!currentLevel) return;
+
+                const isCorrect = currentLevel.acceptedAnswers.some(accepted => 
+                    answer.toLowerCase().includes(accepted.toLowerCase())
+                );
+
+                if (isCorrect) {
+                    if (currentLevel.nextLevelId === 999 || (currentLevel.id === 23 && answer === 'restart')) {
+                         window.location.reload();
+                         return;
+                    }
+
+                    const nextLevel = SCRIPT_DATA.find(l => l.id === currentLevel.nextLevelId);
+                    
+                    if (nextLevel) {
+                        setCurrentLevelId(nextLevel.id);
+                        addMessage(nextLevel.content, 'bot', nextLevel.mediaType, nextLevel.mediaContent, nextLevel.question);
+                    } else {
+                        if (currentLevel.id === 23) {
+                             // End of game
+                        }
+                    }
+                } else {
+                    addMessage(currentLevel.wrongHint || "答案似乎不对，请再仔细看看提示。", 'bot');
+                }
+            };
+
+            const handleKeyPress = (e) => {
+                if (e.key === 'Enter') {
+                    handleSend();
+                }
+            };
+
+            if (!isGameStarted) {
+                return (
+                    <div 
+                        className="h-full flex flex-col items-center justify-center bg-slate-900 text-white p-6 bg-cover bg-center relative"
+                        style={{ backgroundImage: `url('${COVER_IMAGE}')` }}
+                    >
+                        <div className="absolute inset-0 bg-black/50"></div>
+                        <div className="relative z-10 flex flex-col items-center text-center">
+                            <div className="w-20 h-20 bg-amber-600 rounded-full flex items-center justify-center mb-6 shadow-lg animate-pulse">
+                                <MapPin size={40} className="text-white" />
+                            </div>
+                            <h1 className="text-3xl font-bold mb-2 tracking-widest text-amber-500 drop-shadow-md">穿旗袍的建筑师</h1>
+                            <p className="text-gray-100 mb-8 max-w-xs text-sm font-medium tracking-wide drop-shadow-md">一场关于民国往事、建筑图纸与旗袍的沉浸式解谜之旅。</p>
+                            
+                            <button 
+                                onClick={startGame}
+                                className="bg-amber-600 hover:bg-amber-700 text-white font-bold py-3 px-10 rounded-full transition-all transform hover:scale-105 shadow-xl flex items-center gap-2 border-2 border-amber-500"
+                            >
+                                <PlayCircle size={20} />
+                                开始探索
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="flex flex-col h-full bg-gray-50 relative">
+                    <div className="bg-slate-900 text-white px-4 py-3 shadow-md flex justify-between items-center z-10">
+                        <div className="flex items-center gap-2">
+                            <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                            <span className="font-semibold text-sm tracking-wide">档案管理员 - 老金</span>
+                        </div>
+                        <HelpCircle size={18} className="text-gray-400 cursor-pointer" onClick={() => alert("如遇卡关，请仔细阅读文中线索，或在旗袍店寻找实物提示。")} />
+                    </div>
+
+                    <div className="flex-1 overflow-y-auto p-4 bg-[#ededed]">
+                        {history.map((msg) => (
+                            <MessageBubble 
+                                key={msg.id} 
+                                message={msg} 
+                                onMediaClick={setFullscreenMedia}
+                            />
+                        ))}
+                        <div ref={messagesEndRef} />
+                    </div>
+
+                    <div className="bg-white p-3 border-t border-gray-200 safe-area-bottom">
+                        <div className="flex items-center gap-2 bg-gray-100 rounded-full px-4 py-2 border border-transparent focus-within:border-green-500 focus-within:bg-white transition-all">
+                            <input
+                                type="text"
+                                className="flex-1 bg-transparent outline-none text-sm py-1"
+                                placeholder="输入你的答案..."
+                                value={inputText}
+                                onChange={(e) => setInputText(e.target.value)}
+                                onKeyPress={handleKeyPress}
+                            />
+                            <button 
+                                onClick={handleSend}
+                                disabled={!inputText.trim()}
+                                className={`p-2 rounded-full transition-colors ${
+                                    inputText.trim() 
+                                        ? 'text-green-600 hover:bg-green-100' 
+                                        : 'text-gray-400'
+                                }`}
+                            >
+                                <Send size={20} />
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* 全屏查看器 */}
+                    <FullscreenViewer 
+                        media={fullscreenMedia} 
+                        onClose={() => setFullscreenMedia(null)} 
+                    />
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
