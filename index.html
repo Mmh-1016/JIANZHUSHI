@@ -7,7 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
     <style>
         /* 自定义滚动条 */
         ::-webkit-scrollbar {
@@ -31,15 +31,6 @@
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* 模拟打字机效果的光标 */
-        .typing-cursor::after {
-            content: '|';
-            animation: blink 1s infinite;
-        }
-        @keyframes blink {
-            50% { opacity: 0; }
         }
         
         /* 全屏淡入动画 */
@@ -83,21 +74,31 @@
             <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
         );
         const Puzzle = ({ size = 24, className = "" }) => (
-            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M19.439 15.424a1 1 0 0 0-1.026-1.037l-.025-.001a1 1 0 0 1-.989-.989l.001-.025a1 1 0 0 0-2.028-.216l-.001.026a3 3 0 0 0 3.013 3.012l.026.001a1 1 0 0 0 .216-2.029l-.026-.001a1 1 0 0 1-.989-.989l-.001-.026a1 1 0 0 0-1.037-1.026h-.227v-3.033h3.033c.361 0 .69.176.897.458a1 1 0 0 1 .129 1.238l-.013.024a1 1 0 0 0 1.764.992l.013-.024a3 3 0 0 0-.387-3.714l-.018-.016a1 1 0 0 0-1.294-.117l-.022.016a1 1 0 0 1-1.156.12l-.023-.013a1 1 0 0 0-.741-1.791h-3.033v-3.033c0-.361.176-.69.458-.897a1 1 0 0 1-1.238.129l-.024-.013a1 1 0 0 0-.992 1.764l.024.013a3 3 0 0 0 3.714-.387l.016-.018a1 1 0 0 0 .117-1.294l-.016-.022a1 1 0 0 1-.12-1.156l.013-.023a1 1 0 0 0 1.791-.741h3.033v3.033c0 .361-.176.69-.458.897a1 1 0 0 1-1.238.129l-.024-.013a1 1 0 0 0-.992 1.764l.024.013a3 3 0 0 0 3.714-.387l.016-.018a1 1 0 0 0 .117-1.294l-.016-.022a1 1 0 0 1-.12-1.156l.013-.023a1 1 0 0 0 1.791-.741h3.033z"></path></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M19.439 15.424a1 1 0 0 0-1.026-1.037l-.025-.001a1 1 0 0 1-.989-.989l.001-.025a1 1 0 0 0-2.028-.216l-.001.026a3 3 0 0 0 3.013 3.012l.026.001a1 1 0 0 0 .216-2.029l-.026-.001a1 1 0 0 1-.989-.989l-.001-.026a1 1 0 0 0-1.037-1.026h-.227v-3.033h3.033c.361 0 .69.176.897.458a1 1 0 0 1 .129 1.238l-.013.024a1 1 0 0 0 1.764.992l.013-.024a3 3 0 0 0-.387-3.714l-.018-.016a1 1 0 0 0-1.294-.117l-.022.016a1 1 0 0 1-1.156.12l-.023-.013a1 1 0 0 0-.741-1.791h-3.033v-3.033c0-.361.176-.69.458-.897a1 1 0 0 1 1.238-.129l.024.013a1 1 0 0 0 .992-1.764l-.024-.013a3 3 0 0 0-3.714.387l-.016.018a1 1 0 0 0-.117 1.294l.016.022a1 1 0 0 1 .12 1.156l-.013.023a1 1 0 0 0 1.791-.741h3.033v3.033c0 .361-.176.69-.458.897a1 1 0 0 1-1.238.129l-.024-.013a1 1 0 0 0-.992 1.764l.024.013a3 3 0 0 0 3.714-.387l.016-.018a1 1 0 0 0 .117-1.294l-.016-.022a1 1 0 0 1-.12-1.156l.013-.023a1 1 0 0 0 1.791-.741h3.033z"></path></svg>
         );
         const XIcon = ({ size = 24, className = "" }) => (
-             <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         );
         const ZoomIn = ({ size = 24, className = "" }) => (
-             <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+        );
+        const ChevronLeft = ({ size = 32, className = "", onClick }) => (
+            <svg onClick={onClick} xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="15 18 9 12 15 6"></polyline></svg>
+        );
+        const ChevronRight = ({ size = 32, className = "", onClick }) => (
+            <svg onClick={onClick} xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="9 18 15 12 9 6"></polyline></svg>
+        );
+        const Layers = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 12 12 17 22 12"></polyline><polyline points="2 17 12 22 22 17"></polyline></svg>
         );
 
-        // --- 游戏剧本数据 (完整版) ---
+        // --- 游戏剧本数据 (完整23关) ---
         const SCRIPT_DATA = [
             {
                 id: 1,
                 content: "入口请查收",
                 mediaType: "image",
+                mediaUrl: "https://i.ibb.co/MLqw1nj/bb1d209434c63f05ade024685dbc7324.jpg",
                 mediaContent: "如何走到“民国馆-主入口”的导览图",
                 question: "回复【入口】",
                 acceptedAnswers: ["入口"],
@@ -106,8 +107,9 @@
             },
             {
                 id: 2,
-                content: `幸会。\n感谢你将接下来的60分钟，交付给这段从未被提及的往事。\n如果你此刻已经站在“南京博物院-民国馆主入口”处，那么，踏进这扇灰砖拱门，故事就要正式开始了。\n1、 小说文本&道具\n2、 民国馆实景\n3、回复栏\n这三项，是本故事的三块拼图。只有充分调取每块拼图上的信息，才能钩沉出隐藏最深的感动，补全整个故事链。为此，你需要：\n·阅读故事文本，理解主线剧情；\n·用文本中给到的“【关键词】”来和本公众号对话，领取解谜任务，获得步行提示，从而解锁核心剧情；\n·解开谜题，把答案回复给公众号，如果答对了，看看它接下来会让你去哪里、做些什么；`,
+                content: "幸会。\n感谢你将接下来的60分钟，交付给这段从未被提及的往事。\n如果你此刻已经站在“南京博物院-民国馆主入口”处，那么，踏进这扇灰砖拱门，故事就要正式开始了。\n1、 小说文本&道具\n2、 民国馆实景\n3、回复栏\n这三项，是本故事的三块拼图。只有充分调取每块拼图上的信息，才能钩沉出隐藏最深的感动，补全整个故事链。为此，你需要：\n·阅读故事文本，理解主线剧情；\n·用文本中给到的“【关键词】”来和本公众号对话，领取解谜任务，获得步行提示，从而解锁核心剧情；\n·解开谜题，把答案回复给公众号，如果答对了，看看它接下来会让你去哪里、做些什么；",
                 mediaType: "image",
+                mediaUrl: "https://i.ibb.co/3mPkJrbW/IMG-4629.jpg",
                 mediaContent: "开场白",
                 question: "现在，我们来操演一下吧，回复【见习】试试~",
                 acceptedAnswers: ["见习"],
@@ -117,7 +119,15 @@
             {
                 id: 3,
                 content: "请阅读手册的楔子部分",
-                mediaType: "image",
+                mediaType: "gallery",
+                mediaUrl: [
+                    "https://i.ibb.co/0j07CMxp/1.jpg",
+                    "https://i.ibb.co/DHz84QBz/2.jpg",
+                    "https://i.ibb.co/XG0jqhD/3.jpg",
+                    "https://i.ibb.co/KjDfJL5S/4.jpg",
+                    "https://i.ibb.co/RkHbvx4N/5.jpg",
+                    "https://i.ibb.co/wrp32hKH/6.jpg"
+                ],
                 mediaContent: "手册图",
                 question: "回复【已身入局】",
                 acceptedAnswers: ["已身入局"],
@@ -128,6 +138,7 @@
                 id: 4,
                 content: "欢迎来到1933年的故都。\n你将像一台“魂穿摄像机”一样，跟随金山雨的视线，回到故事的原点，亲历故事的全程。\n偶尔，老金或许需要你的帮助，切莫吝惜你的智慧。\n现在，请阅读故事的第一章节《嵌套的诗》，并步行到交通银行门口（1F）。",
                 mediaType: "image",
+                mediaUrl: "https://i.ibb.co/HLgvw0Yj/IMG-1917.jpg",
                 mediaContent: "步行到交通银行导览图",
                 question: "回复【妙极】",
                 acceptedAnswers: ["妙极"],
@@ -158,6 +169,7 @@
                 id: 7,
                 content: "老金挥毫立就写好了信，寄信时却发现，若要寄外埠且不知详细地址的，只有大邮局才能寄，在故都只有一处。\n老金犯了难，这邮局在什么位置呢？",
                 mediaType: "image",
+                mediaUrl: "https://i.ibb.co/pjshXctw/IMG-1971.jpg",
                 mediaContent: "光华书局的导览图",
                 question: "别着急，这间邮局就在@图影1-1的画面里（《同名之人？》章节末的插图）。\n“光华书局（2F）”的墙上有一幅老照片合集，从中找出和@图影1-1相同的一张，照片的左上角标有此地地名，即邮局所在位置。\n如果找不到“光华书局”，可以看下路线图。\n\n回复答案（四个汉字）",
                 acceptedAnswers: ["下关码头"],
@@ -168,6 +180,7 @@
                 id: 8,
                 content: "原来邮局在下关码头！老金想起自己第一次来故都，就是从那里下火车进城的。\n仿佛的确曾经路过了一个巨大的邮局，记得是一栋高大的西洋建筑，有一个半球形的尖顶。",
                 mediaType: "image",
+                mediaUrl: "https://i.ibb.co/GQKkwS6H/IMG-0549.jpg",
                 mediaContent: "邮政局的导览图",
                 question: "听说这民国馆里也有间邮局，不妨去问问，他们想必知道。\n如果找不到“光华书局”，可以看下路线图。\n从光华书局下楼步行到邮政局，并回复【抵达】",
                 acceptedAnswers: ["抵达"],
@@ -248,6 +261,7 @@
                 id: 16,
                 content: "多年以后，面对满街的灰布列宁装，金山雨仍会想起林亦澜转身走向月台的那个遥远的傍晚。\n所以，你是否有一点点好奇：那天的林亦澜，究竟是哪一身模样？",
                 mediaType: "image",
+                mediaUrl: "https://i.ibb.co/60X8vdmZ/image.jpg",
                 mediaContent: "旗袍",
                 question: "下面有4身旗袍，请你根据老金的描述，推测出那天林亦澜穿的是哪一身。\n\n沪.\n晋.\n秦.\n浙.\nTIPS：空想是猜不出来的，三益旅社出门右拐有一家旗袍店，去那里试试。\n走进旗袍店右手边第三个衣架上有线索。\n\n回复答案（一个汉字）",
                 acceptedAnswers: ["晋"],
@@ -288,6 +302,7 @@
                 id: 20,
                 content: "万幸，老金拍下了那份方案。\n可是，四十余年又四十余年过去了，后来，世人一睹这份方案的真容了吗？\n还有人提起林亦澜这个名字吗？\n他们知晓中国第一位女建筑师的故事了吗？\n\n如果给你一次机会，能让【林亦澜】的名字堂堂正正的同其余十三位建筑师一起，陈列于故都博物院的建筑师名单上，你愿意替她达成吗？",
                 mediaType: "image",
+                mediaUrl: "https://i.ibb.co/GQfMBvmx/IMG-1959.jpg",
                 mediaContent: "路线图",
                 question: "如果给你一次机会，能让【林亦澜】的名字堂堂正正的同其余十三位建筑师一起，陈列于故都博物院的建筑师名单上，你愿意替她达成吗？\n\n请参照地图，步行到故都博物院建筑营造史展（2F），找到第2展厅，有一面墙上陈列着十三位建筑师的名片。\n如果找不到“故都博物院建筑营造史展”，可以回看下路线图。\n找到后回复【名片】",
                 acceptedAnswers: ["名片"],
@@ -318,6 +333,7 @@
                 id: 23,
                 content: "游戏·结束\n\n（完）",
                 mediaType: "image",
+                mediaUrl: "https://i.ibb.co/whgq25fb/image.jpg",
                 mediaContent: "林的一封信",
                 question: "点击下方按钮重新开始",
                 acceptedAnswers: ["restart"],
@@ -328,54 +344,77 @@
 
         // --- 智能排版组件 ---
         const QuestionDisplay = ({ text }) => {
-            // 简单处理：分割 TIPS (支持中英文冒号，大小写)
-            const parts = text.split(/(?:tips|TIPS)[:：]/i);
-            const mainContent = parts[0];
-            const tipsContent = parts.length > 1 ? parts[1] : null;
+            const lines = text.split('\n');
+            const mainLines = [];
+            const tipsLines = [];
+            let inTips = false;
 
-            // 渲染主体内容
-            const renderMain = (content) => {
-                return content.split('\n').map((line, idx) => {
-                    const trimmed = line.trim();
-                    if (!trimmed) return <br key={idx} />;
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line) {
+                    if (inTips) tipsLines.push(line);
+                    else mainLines.push(line);
+                    continue;
+                }
+                
+                if (!inTips && /^(?:tips|TIPS)[:：]/i.test(line)) {
+                    inTips = true;
+                    tipsLines.push(line.replace(/^(?:tips|TIPS)[:：]\s*/i, ''));
+                } else if (inTips) {
+                    if (/^[A-Z\u4e00-\u9fa50-9][\.\、]/.test(line) || line.includes('回复') || line.startsWith('（') || line.startsWith('(')) {
+                        inTips = false;
+                        mainLines.push(line);
+                    } else {
+                        tipsLines.push(line);
+                    }
+                } else {
+                    mainLines.push(line);
+                }
+            }
+
+            const renderMain = (linesArray) => {
+                return linesArray.map((line, idx) => {
+                    if (!line) return <br key={idx} />;
                     
-                    // 1. 识别选项
-                    if (/^[A-Z\u4e00-\u9fa50-9][\.\、]/.test(trimmed)) {
-                         const dotIndex = trimmed.search(/[\.\、]/);
-                         const label = trimmed.substring(0, dotIndex + 1);
-                         const val = trimmed.substring(dotIndex + 1);
-                         return (
+                    if (/^[A-Z\u4e00-\u9fa50-9][\.\、]/.test(line)) {
+                        const dotIndex = line.search(/[\.\、]/);
+                        const label = line.substring(0, dotIndex + 1);
+                        const val = line.substring(dotIndex + 1);
+                        return (
                             <div key={idx} className="flex items-start my-2 bg-white/60 p-2 rounded-lg border border-indigo-50 shadow-sm">
                                 <span className="font-bold text-indigo-600 mr-2 bg-indigo-50 w-6 h-6 flex items-center justify-center rounded-full text-xs flex-shrink-0">{label.replace(/[\.\、]/, '')}</span>
                                 <span className="text-gray-700 pt-0.5">{val}</span>
                             </div>
-                         );
+                        );
                     }
                     
-                    // 2. 识别“回复”指令
-                    if (trimmed.includes('回复')) {
-                         return (
+                    if (line.includes('回复')) {
+                        return (
                             <div key={idx} className="mt-3 mb-1 font-bold text-indigo-700 bg-indigo-50 px-3 py-2 rounded-lg inline-block border border-indigo-100 shadow-sm animate-pulse">
-                                {trimmed}
+                                {line}
                             </div>
-                         );
+                        );
                     }
 
-                    return <p key={idx} className="mb-1 leading-relaxed">{trimmed}</p>;
+                    if (line.startsWith('（') || line.startsWith('(')) {
+                        return <p key={idx} className="mb-1 italic text-gray-500 text-[13px]">{line}</p>;
+                    }
+
+                    return <p key={idx} className="mb-1 leading-relaxed">{line}</p>;
                 });
             };
 
             return (
                 <div className="text-sm">
-                    {renderMain(mainContent)}
+                    {renderMain(mainLines)}
                     
-                    {tipsContent && (
+                    {tipsLines.length > 0 && (
                         <div className="mt-3 bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-800 flex gap-2 items-start shadow-sm">
-                             <AlertCircle size={16} className="mt-0.5 flex-shrink-0 text-amber-600" />
-                             <div className="flex-1">
+                            <AlertCircle size={16} className="mt-0.5 flex-shrink-0 text-amber-600" />
+                            <div className="flex-1">
                                 <span className="font-bold block mb-1 text-amber-900">线索提示 (TIPS):</span>
-                                {tipsContent.split('\n').map((l, i) => l.trim() && <p key={i} className="mb-1 opacity-90">{l}</p>)}
-                             </div>
+                                {tipsLines.map((l, i) => l && <p key={i} className="mb-1 opacity-90">{l}</p>)}
+                            </div>
                         </div>
                     )}
                 </div>
@@ -384,10 +423,37 @@
 
         // --- 全屏媒体查看器组件 ---
         const FullscreenViewer = ({ media, onClose }) => {
+            const [currentIndex, setCurrentIndex] = useState(0);
+            const [imgError, setImgError] = useState(false);
+
+            useEffect(() => {
+                setCurrentIndex(0);
+                setImgError(false);
+            }, [media]);
+
             if (!media) return null;
 
-            // 判断是否为真实图片链接 (简单判断 http 开头)
-            const isRealImage = media.content && media.content.startsWith('http');
+            const isGallery = media.type === 'gallery';
+            const urlArray = isGallery && Array.isArray(media.url) ? media.url : [media.url];
+            const currentUrl = urlArray[currentIndex];
+            const actualUrl = currentUrl || (media.content && media.content.startsWith('http') ? media.content : null);
+            const showImage = actualUrl && !imgError;
+
+            const handlePrev = (e) => {
+                e.stopPropagation();
+                if (currentIndex > 0) {
+                    setCurrentIndex(currentIndex - 1);
+                    setImgError(false);
+                }
+            };
+
+            const handleNext = (e) => {
+                e.stopPropagation();
+                if (currentIndex < urlArray.length - 1) {
+                    setCurrentIndex(currentIndex + 1);
+                    setImgError(false);
+                }
+            };
 
             return (
                 <div 
@@ -400,25 +466,51 @@
                     >
                         <XIcon size={24} />
                     </button>
+
+                    {isGallery && currentIndex > 0 && (
+                        <button 
+                            className="absolute left-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white bg-black/50 hover:bg-black/70 p-2 rounded-full transition-all z-50"
+                            onClick={handlePrev}
+                        >
+                            <ChevronLeft size={32} />
+                        </button>
+                    )}
+
+                    {isGallery && currentIndex < urlArray.length - 1 && (
+                        <button 
+                            className="absolute right-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white bg-black/50 hover:bg-black/70 p-2 rounded-full transition-all z-50"
+                            onClick={handleNext}
+                        >
+                            <ChevronRight size={32} />
+                        </button>
+                    )}
                     
                     <div 
-                        className="relative max-w-full max-h-full w-full h-full flex items-center justify-center overflow-hidden" 
+                        className="relative max-w-full max-h-full w-full h-full flex flex-col items-center justify-center overflow-hidden" 
                         onClick={(e) => e.stopPropagation()}
                     >
-                        {media.type === 'image' ? (
-                             isRealImage ? (
-                                <img 
-                                    src={media.content} 
-                                    alt="Full View" 
-                                    className="max-w-full max-h-full object-contain rounded-md shadow-2xl"
-                                />
-                             ) : (
-                                 <div className="flex flex-col items-center justify-center text-gray-500 animate-pulse">
+                        {media.type === 'image' || media.type === 'gallery' ? (
+                            showImage ? (
+                                <React.Fragment>
+                                    <img 
+                                        src={actualUrl} 
+                                        alt="Full View" 
+                                        className="max-w-full max-h-full object-contain rounded-md shadow-2xl transition-all"
+                                        onError={() => setImgError(true)}
+                                    />
+                                    {isGallery && (
+                                        <div className="absolute bottom-6 bg-black/60 text-white px-4 py-1.5 rounded-full text-sm font-medium tracking-widest backdrop-blur-sm pointer-events-none">
+                                            {currentIndex + 1} / {urlArray.length}
+                                        </div>
+                                    )}
+                                </React.Fragment>
+                            ) : (
+                                <div className="flex flex-col items-center justify-center text-gray-500 animate-pulse">
                                     <ImageIcon size={80} className="text-white/30 mb-6" />
                                     <p className="text-white text-xl font-medium tracking-wide">{media.content}</p>
-                                    <p className="text-white/40 text-sm mt-3 border-t border-white/10 pt-2">（点击背景关闭预览）</p>
-                                 </div>
-                             )
+                                    <p className="text-white/40 text-sm mt-3 border-t border-white/10 pt-2">（图片加载失败或暂无图片）</p>
+                                </div>
+                            )
                         ) : (
                             <div className="flex flex-col items-center justify-center text-gray-500">
                                 <PlayCircle size={80} className="text-white/30 mb-6" />
@@ -434,9 +526,12 @@
         // --- 组件：消息气泡 ---
         const MessageBubble = ({ message, onMediaClick }) => {
             const isUser = message.sender === 'user';
+            const [imgError, setImgError] = useState(false);
             
-            // 判断是否为真实图片链接
-            const isRealImage = message.mediaContent && message.mediaContent.startsWith('http');
+            const isGallery = message.mediaType === 'gallery';
+            const firstUrl = isGallery && Array.isArray(message.mediaUrl) ? message.mediaUrl[0] : message.mediaUrl;
+            const actualUrl = firstUrl || (message.mediaContent && message.mediaContent.startsWith('http') ? message.mediaContent : null);
+            const showImage = actualUrl && !imgError && (message.mediaType === 'image' || message.mediaType === 'gallery');
             
             return (
                 <div className={`flex w-full mb-6 message-anim ${isUser ? 'justify-end' : 'justify-start'}`}>
@@ -452,30 +547,29 @@
                             : 'bg-white text-gray-800 border border-gray-100 rounded-bl-none'
                     }`}>
                         <div className="px-5 py-4">
-                            {/* 文本内容 */}
                             {message.text && (
                                 <div className="whitespace-pre-wrap leading-relaxed text-[15px]">
                                     {message.text}
                                 </div>
                             )}
 
-                            {/* 媒体内容展示 */}
                             {message.mediaType && message.mediaType !== 'none' && (
                                 <div className="mt-4 mb-2">
                                     <div 
                                         className="bg-gray-100 rounded-xl overflow-hidden border border-gray-200 relative group cursor-pointer transition-all hover:shadow-md hover:border-indigo-300"
-                                        onClick={() => onMediaClick && onMediaClick({ type: message.mediaType, content: message.mediaContent })}
+                                        onClick={() => onMediaClick && onMediaClick({ type: message.mediaType, content: message.mediaContent, url: message.mediaUrl })}
                                     >
                                         <div className="aspect-video bg-gray-200 flex flex-col items-center justify-center text-gray-400 relative">
-                                            {isRealImage && message.mediaType === 'image' ? (
+                                            {showImage ? (
                                                 <img 
-                                                    src={message.mediaContent} 
+                                                    src={actualUrl} 
                                                     alt="Media" 
                                                     className="w-full h-full object-cover" 
+                                                    onError={() => setImgError(true)}
                                                 />
                                             ) : (
                                                 <React.Fragment>
-                                                    {message.mediaType === 'image' ? <ImageIcon size={40} /> : <PlayCircle size={40} />}
+                                                    {message.mediaType === 'image' || message.mediaType === 'gallery' ? <ImageIcon size={40} /> : <PlayCircle size={40} />}
                                                     <div className="absolute bottom-2 left-0 right-0 text-center px-4">
                                                         <span className="text-xs bg-black/50 text-white px-2 py-1 rounded-full backdrop-blur-sm">
                                                             {message.mediaContent || "媒体资源"}
@@ -484,7 +578,13 @@
                                                 </React.Fragment>
                                             )}
                                             
-                                            {/* 放大镜提示遮罩 */}
+                                            {isGallery && Array.isArray(message.mediaUrl) && (
+                                                <div className="absolute top-2 right-2 bg-black/60 backdrop-blur-sm text-white text-xs px-2 py-1 rounded flex items-center gap-1 shadow">
+                                                    <Layers size={14} />
+                                                    <span>{message.mediaUrl.length}</span>
+                                                </div>
+                                            )}
+
                                             <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all flex items-center justify-center opacity-0 group-hover:opacity-100">
                                                 <div className="bg-white/90 p-2 rounded-full shadow-lg transform scale-75 group-hover:scale-100 transition-transform">
                                                     <ZoomIn size={20} className="text-gray-800" />
@@ -496,7 +596,6 @@
                             )}
                         </div>
 
-                        {/* 问题/提示部分 */}
                         {!isUser && message.question && (
                             <div className="bg-slate-50 border-t border-gray-100 px-5 py-4">
                                 <div className="flex items-center gap-2 mb-3">
@@ -507,7 +606,6 @@
                             </div>
                         )}
                         
-                        {/* 时间戳 */}
                         <div className={`px-4 pb-2 text-[10px] text-right ${isUser ? 'text-green-100' : 'text-gray-400'}`}>
                             {message.time}
                         </div>
@@ -528,7 +626,8 @@
             const [history, setHistory] = useState([]);
             const [inputText, setInputText] = useState("");
             const [isGameStarted, setIsGameStarted] = useState(false);
-            const [fullscreenMedia, setFullscreenMedia] = useState(null); // 全屏媒体状态
+            const [fullscreenMedia, setFullscreenMedia] = useState(null);
+            const [showHelp, setShowHelp] = useState(false);
             const messagesEndRef = useRef(null);
 
             const scrollToBottom = () => {
@@ -541,19 +640,64 @@
                 scrollToBottom();
             }, [history]);
 
-            const addMessage = (text, sender, mediaType = 'none', mediaContent = '', question = '') => {
+            const addMessage = (text, sender, mediaType = 'none', mediaContent = '', question = '', mediaUrl = '') => {
                 const now = new Date();
                 const timeString = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
                 
                 setHistory(prev => [...prev, {
-                    id: Date.now(),
+                    id: Date.now() + Math.random(),
                     text,
                     sender,
                     mediaType,
                     mediaContent,
+                    mediaUrl,
                     question,
                     time: timeString
                 }]);
+            };
+
+            const pushLevelData = (level) => {
+                const isDialogScript = level.content.includes('你：') && level.content.includes('老金：');
+                
+                if (isDialogScript) {
+                    const lines = level.content.split('\n').map(l => l.trim()).filter(l => l);
+                    const sequence = [];
+                    
+                    lines.forEach(line => {
+                        if (line.includes('没一行字') || line.includes('分别推送') || line.includes('按顺序')) return;
+                        
+                        let sender = 'bot';
+                        let text = line;
+                        
+                        if (line.startsWith('你：') || line.startsWith('我：')) {
+                            sender = 'user';
+                            text = line.replace(/^(你|我)：/, '');
+                        } else if (line.startsWith('老金：')) {
+                            sender = 'bot';
+                            text = line.replace(/^老金：/, '');
+                        }
+                        
+                        sequence.push({ sender, text });
+                    });
+
+                    let delay = 0;
+                    sequence.forEach((msg, idx) => {
+                        const isLast = idx === sequence.length - 1;
+                        setTimeout(() => {
+                            addMessage(
+                                msg.text, 
+                                msg.sender, 
+                                isLast ? level.mediaType : 'none',
+                                isLast ? level.mediaContent : '',
+                                isLast ? level.question : '',
+                                isLast ? level.mediaUrl : ''
+                            );
+                        }, delay);
+                        delay += 1000;
+                    });
+                } else {
+                    addMessage(level.content, 'bot', level.mediaType, level.mediaContent, level.question, level.mediaUrl);
+                }
             };
 
             const startGame = () => {
@@ -562,7 +706,7 @@
                 const level1 = SCRIPT_DATA.find(l => l.id === 1);
                 if (level1) {
                     setTimeout(() => {
-                        addMessage(level1.content, 'bot', level1.mediaType, level1.mediaContent, level1.question);
+                        pushLevelData(level1);
                     }, 500);
                 }
             };
@@ -590,20 +734,19 @@
                 );
 
                 if (isCorrect) {
-                    if (currentLevel.nextLevelId === 999 || (currentLevel.id === 23 && answer === 'restart')) {
-                         window.location.reload();
-                         return;
+                    if (currentLevel.id === 23 && answer === 'restart') {
+                        setHistory([]);
+                        setCurrentLevelId(1);
+                        const level1 = SCRIPT_DATA.find(l => l.id === 1);
+                        if (level1) pushLevelData(level1);
+                        return;
                     }
 
                     const nextLevel = SCRIPT_DATA.find(l => l.id === currentLevel.nextLevelId);
                     
                     if (nextLevel) {
                         setCurrentLevelId(nextLevel.id);
-                        addMessage(nextLevel.content, 'bot', nextLevel.mediaType, nextLevel.mediaContent, nextLevel.question);
-                    } else {
-                        if (currentLevel.id === 23) {
-                             // End of game
-                        }
+                        pushLevelData(nextLevel);
                     }
                 } else {
                     addMessage(currentLevel.wrongHint || "答案似乎不对，请再仔细看看提示。", 'bot');
@@ -649,7 +792,7 @@
                             <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
                             <span className="font-semibold text-sm tracking-wide">档案管理员 - 老金</span>
                         </div>
-                        <HelpCircle size={18} className="text-gray-400 cursor-pointer" onClick={() => alert("如遇卡关，请仔细阅读文中线索，或在旗袍店寻找实物提示。")} />
+                        <HelpCircle size={18} className="text-gray-400 cursor-pointer hover:text-white transition-colors" onClick={() => setShowHelp(true)} />
                     </div>
 
                     <div className="flex-1 overflow-y-auto p-4 bg-[#ededed]">
@@ -686,6 +829,22 @@
                             </button>
                         </div>
                     </div>
+
+                    {/* 内置帮助弹窗 */}
+                    {showHelp && (
+                        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 fade-in" onClick={() => setShowHelp(false)}>
+                            <div className="bg-white rounded-2xl p-6 max-w-xs w-full shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                                <h3 className="font-bold text-lg text-gray-800 mb-2">游戏提示</h3>
+                                <p className="text-sm text-gray-600 leading-relaxed mb-4">如遇卡关，请仔细阅读文中线索与【当前任务】里的指令，点击图片可全屏放大查看细节。</p>
+                                <button 
+                                    className="w-full bg-slate-900 text-white py-2 rounded-xl text-sm font-medium hover:bg-slate-800 transition-colors"
+                                    onClick={() => setShowHelp(false)}
+                                >
+                                    我知道了
+                                </button>
+                            </div>
+                        </div>
+                    )}
 
                     {/* 全屏查看器 */}
                     <FullscreenViewer 
